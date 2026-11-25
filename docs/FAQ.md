@@ -94,8 +94,10 @@ different one. Pro holds 25, Team is unlimited.
 
 **Some of my config was not parsed. Is the audit wrong?** It is incomplete, and
 RuleHawk tells you so rather than hiding it: unparsed lines become a finding
-with a count and a sample. Object-group and object-definition blocks land there
-on purpose — RuleHawk does not resolve them and will not pretend it did.
+with a count and a sample. Cisco ASA `object` and `object-group` definitions are
+read and expanded before the checks run (nested groups included); a reference
+the config never defines keeps its name and is compared by name — RuleHawk will
+not pretend it knows what the name stands for.
 
 **Why is my public HTTPS rule flagged?** `allows any source (0.0.0.0/0)` on a
 public service is correct configuration, not a defect. The check exists so that

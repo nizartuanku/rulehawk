@@ -154,9 +154,11 @@ Backup/Restore and paste the whole file.
 
 **"N config line(s) could not be parsed"**
 Not an error — it is the audit telling you its own coverage. Those lines were
-skipped, so any rules in them were not audited. Object-group and
-object-definition blocks land here on purpose: RuleHawk does not resolve them,
-and says so rather than assuming.
+skipped, so any rules in them were not audited. Cisco ASA `object` and
+`object-group` definitions are not counted here: they are read and expanded
+before the checks run, nested groups included. A reference the config never
+defines, or a group past the expansion ceiling, keeps its name and is compared
+by name rather than guessed at.
 
 **A key you paid for is rejected: "This is the free edition, which cannot
 activate license keys."**
