@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.5 — 2026-12-02
 
 - **New licence keys start with `HXW1-`.** Keys issued before November 2026 start with `SNTL1-`; they carry the same signed payload and stay valid in this and every later release, with no action needed. Surrounding spaces or a trailing newline from copy-paste no longer make a key unreadable.
 - Docs: the README troubleshooting note and `docs/FAQ.md` no longer say that Cisco ASA `object` / `object-group` blocks are left unresolved. They have been expanded before the checks run since 0.1.2 (nested groups included); the old sentence contradicted the code and `docs/samples/README.md`, which correctly reports `unparsed: 0` for the ASA sample.
