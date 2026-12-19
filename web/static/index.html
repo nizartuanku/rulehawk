@@ -22,6 +22,7 @@
     --warning:   #fab219;
     --good:      #0ca30c;
     --accent:    #3987e5;
+    --accent-fill: #1f66bd; /* button fill: white text stays above 4.5:1 */
     --radius: 10px;
   }
   @media (prefers-color-scheme: light) {
@@ -33,8 +34,8 @@
       --border:    #e2e1da;
       --text-1:    #0b0b0b;
       --text-2:    #52514e;
-      --text-3:    #8a897f;
-      --accent:    #2a78d6;
+      --text-3:    #6b6a63;
+      --accent:    #1f66bd;
     }
   }
   * { box-sizing: border-box; margin: 0; }
@@ -85,7 +86,7 @@
     padding: 2px 8px; border-radius: 5px; color: #fff;
   }
   .badge.critical { background: var(--critical); }
-  .badge.high     { background: var(--serious); }
+  .badge.high     { background: var(--serious); color: #1a1a19; }
   .badge.medium   { background: var(--warning); color: #1a1a19; }
   .badge.low, .badge.info { background: var(--surface-2); color: var(--text-2); border: 1px solid var(--border); }
   .badge.resolved { background: var(--good); }
@@ -136,7 +137,7 @@
   input[type=text]:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
   button.primary {
     padding: 8px 16px; border-radius: 7px; border: none; cursor: pointer;
-    background: var(--accent); color: #fff; font-weight: 600; font-size: 14px;
+    background: var(--accent-fill); color: #fff; font-weight: 600; font-size: 14px;
   }
   button.primary:disabled { opacity: .5; cursor: not-allowed; }
   button.ghost {
@@ -219,8 +220,8 @@
       <form class="add" onsubmit="return saveConfig(event)" style="flex-direction:column;align-items:stretch;gap:8px">
         <div class="row" style="gap:8px;flex-wrap:wrap">
           <input type="text" id="cfgname" placeholder="Name it — e.g. edge-fw-01" autocomplete="off" style="flex:1;min-width:200px">
-          <select id="cfgvendor" style="min-width:170px"></select>
-          <input type="file" id="cfgfile" accept=".txt,.conf,.cfg,.rules,.xml,text/plain" onchange="loadConfigFile(this)">
+          <select id="cfgvendor" aria-label="Firewall vendor" style="min-width:170px"></select>
+          <input type="file" id="cfgfile" aria-label="Load config from a file" accept=".txt,.conf,.cfg,.rules,.xml,.json,text/plain,application/json" onchange="loadConfigFile(this)">
         </div>
         <textarea id="cfgtext" placeholder="Paste your firewall config here (iptables-save, Cisco ASA access-lists, pfSense/OPNsense config.xml, FortiGate policy, PAN-OS set format, or Check Point access-rulebase JSON)" rows="9" style="width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;resize:vertical"></textarea>
         <div class="row" style="gap:8px">
