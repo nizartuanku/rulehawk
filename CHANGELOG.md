@@ -1,9 +1,16 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 — 2026-12-19
 
-### Documentation
-- `docs/CONCEPTS.md`: the download commands now point at the `v0.1.5` release tag instead of `releases/latest`. A versioned file name behind `latest` returns 404 as soon as the next release ships; the pinned link and its `SHA256SUMS` keep working.
+- **Palo Alto PAN-OS and Check Point.** Two new vendors in the same audit: PAN-OS security rulebases from the configuration in set format (`paloalto`), and Check Point access layers from the Management API JSON (`checkpoint`, `show access-rulebase … --format json`). Both are read by RuleForge's parsers and flattened into RuleHawk's rule model, so shadowing, duplicates, permissive rules, hygiene and drift work for them unchanged.
+  - Address and service objects and groups resolve to addresses and ports (nested groups, cycle-safe, depth-capped); IPv4 ranges become CIDRs; Check Point `>1023`/`<1024` port specs are understood.
+  - Each PAN-OS zone pair is its own row, and a rule never covers another zone pair; several vsys and several Check Point ordered layers are audited separately; paged Check Point exports are joined by layer name.
+  - Matches the rule model cannot represent make a rule *conditional* (never reported as covering another rule, never as a broad allow): App-ID, URL category, User-ID, schedule, HIP, `rule-type intrazone/interzone`, `service application-default`; Check Point time, VPN, content, install-on, access roles, application objects, Ask/Inform, Apply Layer. Negated cells stay negated, so only an earlier *any* can cover them. FQDN objects, dynamic groups and external lists are not resolved (no DNS, no network calls) and are listed.
+- **Findings about the audit itself (`model.*`, info/low).** `model.conditional_share` says how many rules were audited as conditional and which; others report unresolved and FQDN objects, cyclic or too-deep groups, the expansion cap, separate rulebases or layers, Panorama ordering, and what the vendor does implicitly (PAN-OS default rules, Check Point implied rules). The conditional share is reported for every vendor, so the iptables sample now shows one info finding for its connection-state rules.
+- Shadow and duplicate findings for PAN-OS and Check Point carry the vendor rule name in `evidence.rule_name`.
+- **Upgrade note — finding identity for interface-scoped rules.** A rule's match key now includes its interface or zone pair when it has one, so the same addresses on two zone pairs are two rules and moving a rule to another zone is drift. For existing FortiGate and pfSense configs this changes the fingerprint of interface-scoped findings once: after upgrading, the old findings resolve and reappear under the new identity on the next audit. Counts on the shipped samples are unchanged.
+- PAN-OS XML exports and Check Point Gaia text are refused with the export command to use instead.
+- Docs: `docs/INSTALL.md`, `docs/USER-GUIDE.md`, `docs/vendors/paloalto.md` and `docs/vendors/checkpoint.md` (read-only export accounts and what is audited); two new samples; `docs/CONCEPTS.md` download commands point at the `v0.2.0` tag (they pointed at `v0.1.5` rather than `releases/latest`, so they keep working after each release).
 
 ## 0.1.5 — 2026-12-02
 

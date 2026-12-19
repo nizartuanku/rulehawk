@@ -1,0 +1,31 @@
+# Synthetic PAN-OS data-centre firewall, set format (anonymised).
+# Exercises nested and cyclic groups, service groups, predefined services,
+# an external dynamic list, an FQDN object and an empty group.
+set zone users network layer3 [ ethernet1/1 ]
+set zone servers network layer3 [ ethernet1/2 ]
+set zone mgmt network layer3 [ ethernet1/3 ]
+set address APP-1 ip-netmask 10.20.1.11
+set address APP-2 ip-netmask 10.20.1.12
+set address DB-1 ip-netmask 10.20.2.21
+set address USERS ip-netmask 10.30.0.0/16
+set address ADMINS ip-netmask 10.30.99.0/24
+set address UPDATE-SITE fqdn updates.example.net
+set address-group APP-TIER static [ APP-1 APP-2 ]
+set address-group ALL-SERVERS static [ APP-TIER DB-1 ]
+set address-group LOOP-A static [ LOOP-B APP-1 ]
+set address-group LOOP-B static [ LOOP-A ]
+set address-group RETIRED static [ ]
+set service tcp-8443 protocol tcp port 8443
+set service tcp-5432 protocol tcp port 5432
+set service ssh-alt protocol tcp port 22,2222
+set service-group APP-PORTS members [ tcp-8443 service-https ]
+set service-group ADMIN-PORTS members [ ssh-alt tcp-5432 ]
+set rulebase security rules Users-to-Apps from users to servers source USERS destination APP-TIER service APP-PORTS action allow log-end yes description "Business apps"
+set rulebase security rules Users-to-App1-HTTPS from users to servers source USERS destination APP-1 service service-https action allow log-end yes description "Older narrower rule"
+set rulebase security rules Admins-All from mgmt to servers source ADMINS destination ALL-SERVERS service ADMIN-PORTS action allow log-end yes description "Admin access"
+set rulebase security rules Admins-DB from mgmt to servers source ADMINS destination DB-1 service tcp-5432 action deny log-end yes description "Meant to block direct DB access"
+set rulebase security rules Loop-Test from users to servers source USERS destination LOOP-A service tcp-8443 action allow log-end yes description "Cyclic group"
+set rulebase security rules Bad-IPs from users to servers source panw-known-ip-list destination any service any action deny log-end yes description "EDL"
+set rulebase security rules Updates from servers to any source ALL-SERVERS destination UPDATE-SITE service service-https action allow log-end yes description "OS updates"
+set rulebase security rules Retired-Rule from users to servers source RETIRED destination APP-TIER service any action allow log-end yes description "Group emptied"
+set rulebase security rules Users-Wide from users to servers source USERS destination ALL-SERVERS service any action allow description "Too broad"

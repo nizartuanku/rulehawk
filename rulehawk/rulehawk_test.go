@@ -155,3 +155,40 @@ func checks(fs []core.Finding) []string {
 	}
 	return out
 }
+
+// Object-based vendors: the parse notes reach the user as findings, shadow
+// findings name the vendor rule, and the conditional share is reported once.
+func TestCollectPANOSNotesAndRuleNames(t *testing.T) {
+	cfg := `set address P ip-netmask 172.16.8.0/21
+set address H ip-netmask 172.16.9.31
+set rulebase security rules Allow-Partner from untrust to dmz source P destination any service any action allow log-end yes description p
+set rulebase security rules Block-Host from untrust to dmz source H destination any service any action deny log-end yes description h
+set rulebase security rules Web from untrust to dmz source any destination any application ssl service application-default action allow log-end yes description w`
+	st := NewMemStore()
+	if err := st.PutConfig(Config{Name: "pa", Vendor: "paloalto", Current: cfg}); err != nil {
+		t.Fatal(err)
+	}
+	fs, err := New(st).Collect(context.Background(), core.Target{Canonical: "pa"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var shadow *core.Finding
+	shares := 0
+	for i, f := range fs {
+		if f.Check == "rule.shadowed" {
+			shadow = &fs[i]
+		}
+		if f.Check == "model.conditional_share" {
+			shares++
+		}
+	}
+	if shadow == nil || shadow.Evidence["rule_name"] != "Block-Host" {
+		t.Fatalf("shadow finding missing or unnamed: %+v", shadow)
+	}
+	if shares != 1 {
+		t.Fatalf("conditional share reported %d times, want 1", shares)
+	}
+	if !anyCheck(fs, "model.implicit_rules") {
+		t.Fatalf("implicit-rules note not surfaced: %v", checks(fs))
+	}
+}

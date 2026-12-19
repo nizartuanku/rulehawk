@@ -1,0 +1,20 @@
+# Synthetic multi-vsys PAN-OS firewall, set format (anonymised).
+set shared address DNS-SERVERS ip-netmask 10.0.53.0/29
+set shared service udp-53 protocol udp port 53
+set vsys vsys1 zone inside network layer3 [ ethernet1/4 ]
+set vsys vsys1 zone outside network layer3 [ ethernet1/5 ]
+set vsys vsys1 address FIN-NET ip-netmask 10.10.0.0/16
+set vsys vsys1 address BLOCKED-RANGE ip-range 10.10.4.0-10.10.7.255
+set vsys vsys1 address-group TAGGED-HOSTS dynamic filter "'quarantine'"
+set vsys vsys1 rulebase security rules DNS-Out from inside to outside source FIN-NET destination DNS-SERVERS service udp-53 action allow log-end yes description "Resolvers"
+set vsys vsys1 rulebase security rules Not-Finance from inside to outside source FIN-NET negate-source yes destination any service any action deny log-end yes description "Everything except finance"
+set vsys vsys1 rulebase security rules Finance-Users from inside to outside source FIN-NET source-user [ corp\finance ] destination any service any action allow log-end yes description "Finance staff only"
+set vsys vsys1 rulebase security rules Quarantine from inside to outside source TAGGED-HOSTS destination any service any action deny log-end yes description "Tag-based quarantine"
+set vsys vsys1 rulebase security rules Block-Range from inside to outside source BLOCKED-RANGE destination DNS-SERVERS service udp-53 action deny log-end yes description "Retired subnet"
+set vsys vsys1 rulebase security rules Night-Backup from inside to outside source FIN-NET destination any service any schedule nightly action allow log-end yes description "Backups 01-04h"
+set vsys vsys2 zone lab network layer3 [ ethernet1/6 ]
+set vsys vsys2 zone wan network layer3 [ ethernet1/7 ]
+set vsys vsys2 address LAB-NET ip-netmask 192.168.50.0/24
+set vsys vsys2 rulebase security rules Lab-DNS from lab to wan source LAB-NET destination DNS-SERVERS service udp-53 action allow log-end yes description "Lab resolvers"
+set vsys vsys2 rulebase security rules Lab-DNS-Again from lab to wan source LAB-NET destination DNS-SERVERS service udp-53 action allow log-end yes description "Duplicate kept by mistake"
+set vsys vsys2 rulebase security rules Lab-Intra from lab to lab source any destination any service any rule-type intrazone action allow description "Lab east-west"

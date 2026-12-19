@@ -1,0 +1,25 @@
+# Synthetic PAN-OS edge firewall, set format (anonymised: RFC 1918 / RFC 5737 addresses).
+# Export: set cli config-output-format set ; configure ; show
+set deviceconfig system hostname edge-fw-01
+set zone untrust network layer3 [ ethernet1/1 ]
+set zone dmz network layer3 [ ethernet1/2 ]
+set zone trust network layer3 [ ethernet1/3 ]
+set address SRV-WEB ip-netmask 172.20.10.15/32
+set address SRV-MAIL ip-netmask 172.20.10.25/32
+set address PARTNER-NET ip-netmask 172.16.8.0/21
+set address COMPROMISED-HOST ip-netmask 172.16.9.31
+set address NET-LAN ip-netmask 10.40.0.0/16
+set address NAT-POOL ip-range 198.51.100.10-198.51.100.13
+set address-group DMZ-SERVERS static [ SRV-WEB SRV-MAIL ]
+set service tcp-443 protocol tcp port 443
+set service tcp-25 protocol tcp port 25
+set service tcp-high protocol tcp port 1024-65535
+set rulebase security rules Allow-Partner-Web from untrust to dmz source PARTNER-NET destination SRV-WEB service tcp-443 application any action allow log-end yes description "Partner portal"
+set rulebase security rules Block-Compromised from untrust to dmz source COMPROMISED-HOST destination SRV-WEB service tcp-443 application any action deny log-end yes description "Added after incident 2026-07"
+set rulebase security rules Web-AppID from untrust to dmz source any destination DMZ-SERVERS application [ web-browsing ssl ] service application-default action allow log-end yes
+set rulebase security rules Mail-In from untrust to dmz source any destination SRV-MAIL service tcp-25 application any action allow log-end yes description "Inbound SMTP"
+set rulebase security rules Mail-In-Copy from untrust to dmz source any destination SRV-MAIL service tcp-25 application any action allow log-end yes description "Inbound SMTP (old)"
+set rulebase security rules LAN-High from trust to untrust source NET-LAN destination any service tcp-high application any action allow
+set rulebase security rules Temp-Any from any to any source any destination any service any application any action allow
+set rulebase security rules Old-Test from trust to dmz source NET-LAN destination SRV-WEB service tcp-443 action allow disabled yes
+set rulebase security rules Cleanup from any to any source any destination any action deny log-end yes

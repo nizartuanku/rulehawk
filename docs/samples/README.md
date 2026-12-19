@@ -1,25 +1,30 @@
 # Sample configs
 
-Four anonymised firewall configs, one per supported vendor, so you can see what
+Six anonymised firewall configs, one per supported vendor, so you can see what
 RuleHawk finds before you export anything from your own devices.
 
 Every finding listed below is what RuleHawk actually reports on these files —
 not an illustration. Each sample contains problems that were in the original
 rule base.
 
-| File | Vendor | Rules | Findings | high | medium | low |
-|---|---|---|---|---|---|---|
-| [`cisco-asa-outside-acl.txt`](cisco-asa-outside-acl.txt) | Cisco ASA | 7 | 10 | 2 | 5 | 3 |
-| [`iptables-save.txt`](iptables-save.txt) | iptables / nftables | 10 | 7 | 1 | 3 | 3 |
-| [`pfsense-config.xml`](pfsense-config.xml) | pfSense / OPNsense | 6 | 8 | 2 | 4 | 2 |
-| [`fortigate-policy.txt`](fortigate-policy.txt) | FortiGate | 5 | 7 | 2 | 3 | 2 |
-| [`iptables-save-after-change.txt`](iptables-save-after-change.txt) | iptables | 10 | 2 drift | 1 | 1 | — |
+| File | Vendor | Rules | Findings | high | medium | low | info |
+|---|---|---|---|---|---|---|---|
+| [`cisco-asa-outside-acl.txt`](cisco-asa-outside-acl.txt) | Cisco ASA | 7 | 10 | 2 | 5 | 3 | — |
+| [`iptables-save.txt`](iptables-save.txt) | iptables / nftables | 10 | 8 | 1 | 3 | 3 | 1 |
+| [`pfsense-config.xml`](pfsense-config.xml) | pfSense / OPNsense | 6 | 8 | 2 | 4 | 2 | — |
+| [`fortigate-policy.txt`](fortigate-policy.txt) | FortiGate | 5 | 7 | 2 | 3 | 2 | — |
+| [`paloalto-edge.txt`](paloalto-edge.txt) | Palo Alto PAN-OS | 9 | 13 | 3 | 3 | 5 | 2 |
+| [`checkpoint-network.json`](checkpoint-network.json) | Check Point | 8 | 8 | 3 | 2 | 1 | 2 |
+| [`iptables-save-after-change.txt`](iptables-save-after-change.txt) | iptables | 10 | 2 drift | 1 | 1 | — | — |
 
 Two rules with an identical match produce one finding, not two, so a duplicate
 pair collapses — which is why the ASA file reports 10 rather than one per issue
 per rule.
 
-These counts are from 0.1.1 and later. Version 0.1.0 reported many more,
+These counts are from 0.2.0. The `info` findings (`model.*`) describe the
+audit itself — for example how many rules carry a match RuleHawk does not
+model — not a problem in the rule base; `iptables-save.txt` gained one in 0.2.0
+for its connection-state rules. The other counts are unchanged since 0.1.1. Version 0.1.0 reported many more,
 because a rule scoped to one interface, and a rule matching on connection
 state, were both treated as covering every rule below them.
 
@@ -47,7 +52,8 @@ jq -n --arg c "$(cat docs/samples/cisco-asa-outside-acl.txt)" \
 curl -s http://127.0.0.1:8426/api/findings | jq -r '.[] | "\(.severity)\t\(.title)"'
 ```
 
-Vendor ids are `cisco-asa`, `iptables`, `nftables`, `pfsense`, `fortinet`.
+Vendor ids are `cisco-asa`, `iptables`, `nftables`, `pfsense`, `fortinet`,
+`paloalto`, `checkpoint`.
 
 ## What each sample demonstrates
 
@@ -106,6 +112,36 @@ as 443.
 The `partner-vpn-any` policy — `all → all` on `ALL`, added "temporary during the
 migration" — is what makes the deny below it dead.
 
+### `paloalto-edge.txt` — zones, groups and App-ID
+
+A PAN-OS edge firewall in set format, with the same incident pattern:
+
+```
+high    Deny rule 2 never applies — shadowed by allow rule 1
+```
+
+`Allow-Partner-Web` permits `172.16.8.0/21` from `untrust` to `dmz`;
+`Block-Compromised`, below it on the same zone pair, denies one host inside that
+range. Also: a temporary `any → any` allow that makes the cleanup deny dead, a
+copied mail rule, a wide high-port rule and a disabled rule. `Web-AppID` uses
+App-ID with `service application-default`, so it is audited as conditional and
+named in the `model.conditional_share` finding instead of being called an
+any-port allow.
+
+### `checkpoint-network.json` — sections, groups and Ask
+
+A *Network* layer exported with `mgmt_cli show access-rulebase … --format json`.
+The drop for the compromised host sits below the partner accept, a temporary
+accept-all kills the cleanup rule, and three rules are conditional: one limited
+by a time object, one with a negated source, one with the UserCheck *Ask*
+action. The `model.implicit_rules` finding says that Check Point's implied rules
+are not part of the export.
+
+More PAN-OS and Check Point cases (multi-vsys, negation, User-ID, schedules,
+nested and cyclic groups, FQDN and EDL objects, ordered and inline layers,
+paged exports) are in [`fwparse/testdata/`](../../fwparse/testdata/), with the
+exact findings pinned in `fwparse/fwir_test.go`.
+
 ### `iptables-save-after-change.txt` — drift
 
 The same host as `iptables-save.txt`, three weeks later. Upload
@@ -144,7 +180,8 @@ RuleHawk audits rules as written. These limits are visible in the samples:
 
 ## Provenance
 
-All five files are anonymised. Addresses come from the documentation ranges
+All seven files are anonymised; the PAN-OS and Check Point ones are synthetic,
+written in each vendor's export format. Addresses come from the documentation ranges
 reserved for exactly this purpose — RFC 5737 (`203.0.113.0/24`,
 `198.51.100.0/24`) and RFC 1918 — and the incident references are invented. No
 customer configuration is reproduced here.

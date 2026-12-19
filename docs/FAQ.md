@@ -25,8 +25,10 @@ text.
 | Cisco ASA | `show running-config access-list` |
 | pfSense / OPNsense | Diagnostics → Backup/Restore → `config.xml` |
 | FortiGate | `show firewall policy` |
+| Palo Alto PAN-OS | set format: `set cli config-output-format set`, `configure`, `show` ([details](vendors/paloalto.md)) |
+| Check Point | `mgmt_cli show access-rulebase … --format json` ([details](vendors/checkpoint.md)) |
 
-**Can I try it without exporting anything?** Yes — four anonymised sample
+**Can I try it without exporting anything?** Yes — six anonymised sample
 configs ship in [`docs/samples/`](samples/), one per vendor, with the findings
 each one produces listed.
 

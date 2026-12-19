@@ -53,7 +53,7 @@ func (c *Collector) Describe() core.ModuleInfo {
 	return core.ModuleInfo{
 		ID:              ModuleID,
 		Name:            "RuleHawk",
-		Version:         "0.1.5",
+		Version:         "0.2.0",
 		TargetKind:      "config",
 		DefaultInterval: 24 * time.Hour,
 		ResolveAfter:    1,
@@ -95,12 +95,47 @@ func (c *Collector) Collect(ctx context.Context, t core.Target) ([]core.Finding,
 		}
 	}
 
-	out := make([]core.Finding, 0, len(issues)+1)
+	names := map[int]string{}
+	conditional := 0
+	for _, r := range parsed.Rules {
+		if _, ok := names[r.Index]; !ok && r.Name != "" {
+			names[r.Index] = r.Name
+		}
+		if r.Conditional {
+			conditional++
+		}
+	}
+
+	out := make([]core.Finding, 0, len(issues)+len(parsed.Notes)+2)
 	for _, iss := range issues {
 		if ctx.Err() != nil {
 			return nil, ctx.Err()
 		}
-		out = append(out, issueFinding(cfg, iss))
+		f := issueFinding(cfg, iss)
+		if n := names[iss.RuleIndex]; n != "" {
+			f.Evidence["rule_name"] = n
+		}
+		out = append(out, f)
+	}
+
+	// Honesty: say what the parse did not model (object-based vendors), and
+	// how much of the rule base was audited as conditional.
+	hasShare := false
+	for _, n := range parsed.Notes {
+		out = append(out, noteFinding(cfg, n))
+		hasShare = hasShare || n.Check == "model.conditional_share"
+	}
+	if !hasShare && conditional > 0 && len(parsed.Rules) > 0 {
+		pct := conditional * 100 / len(parsed.Rules)
+		out = append(out, core.Finding{
+			Fingerprint: core.Fingerprint(ModuleID, cfg.Name, "model.conditional_share", ""),
+			Target:      cfg.Name,
+			Check:       "model.conditional_share",
+			Title:       fmt.Sprintf("%d of %d rules (%d%%) carry conditions RuleHawk does not model", conditional, len(parsed.Rules), pct),
+			Severity:    core.SeverityInfo,
+			Remediation: "These rules (for example connection state, App-ID, user, schedule, negation or FQDN matches) were audited as conditional: never reported as covering another rule and never as an unconditional broad allow. Review them by hand.",
+			Evidence:    map[string]any{"conditional": conditional, "rules": len(parsed.Rules), "vendor": cfg.Vendor},
+		})
 	}
 
 	// Honesty: surface lines the parser couldn't understand rather than pretend
@@ -125,6 +160,26 @@ func (c *Collector) Collect(ctx context.Context, t core.Target) ([]core.Finding,
 
 // Diff defers to the core's fingerprint-based diff.
 func (c *Collector) Diff(previous, current []core.Finding) []core.Change { return nil }
+
+func noteFinding(cfg Config, n fwparse.Note) core.Finding {
+	sev := core.Severity(n.Severity)
+	if !sev.Valid() {
+		sev = core.SeverityInfo
+	}
+	fix := n.Fix
+	if strings.TrimSpace(fix) == "" {
+		fix = "No action needed; this states what the audit covered."
+	}
+	return core.Finding{
+		Fingerprint: core.Fingerprint(ModuleID, cfg.Name, n.Check, n.Key),
+		Target:      cfg.Name,
+		Check:       n.Check,
+		Title:       n.Title,
+		Severity:    sev,
+		Remediation: fix,
+		Evidence:    map[string]any{"detail": n.Detail, "vendor": cfg.Vendor},
+	}
+}
 
 func issueFinding(cfg Config, iss fwrule.Issue) core.Finding {
 	sev := core.Severity(iss.Severity)

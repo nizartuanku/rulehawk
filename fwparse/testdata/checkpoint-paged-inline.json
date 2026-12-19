@@ -1,0 +1,48 @@
+[
+  {
+    "name": "Branch Policy Network",
+    "from": 1, "to": 3, "total": 5,
+    "rulebase": [
+      {"type": "access-rule", "name": "Printers", "rule-number": 1, "enabled": true,
+       "source": [{"uid": "r-1", "name": "range-office", "type": "address-range", "ipv4-address-first": "10.80.1.0", "ipv4-address-last": "10.80.1.127"}],
+       "destination": [{"uid": "h-prn", "name": "printer-01", "type": "host", "ipv4-address": "10.80.5.10"}],
+       "service": [{"uid": "s-ipp", "name": "ipp", "type": "service-tcp", "port": "631"}, {"uid": "s-jd", "name": "jetdirect", "type": "service-tcp", "port": "9100"}],
+       "action": {"name": "Accept"}, "track": {"name": "Log"},
+       "time": [{"name": "Any"}], "vpn": [{"name": "Any"}], "install-on": [{"name": "Policy Targets"}], "content": [{"name": "Any"}],
+       "comments": "Office printing"},
+      {"type": "access-rule", "name": "Printer one host", "rule-number": 2, "enabled": true,
+       "source": [{"uid": "h-pc", "name": "pc-reception", "type": "host", "ipv4-address": "10.80.1.20"}],
+       "destination": [{"uid": "h-prn", "name": "printer-01", "type": "host", "ipv4-address": "10.80.5.10"}],
+       "service": [{"uid": "s-jd", "name": "jetdirect", "type": "service-tcp", "port": "9100"}],
+       "action": {"name": "Drop"}, "track": {"name": "Log"},
+       "time": [{"name": "Any"}], "vpn": [{"name": "Any"}], "install-on": [{"name": "Policy Targets"}], "content": [{"name": "Any"}],
+       "comments": "Reception must not print raw"},
+      {"type": "access-rule", "name": "High ports out", "rule-number": 3, "enabled": true,
+       "source": [{"uid": "r-1", "name": "range-office", "type": "address-range", "ipv4-address-first": "10.80.1.0", "ipv4-address-last": "10.80.1.127"}],
+       "destination": [{"name": "Any", "type": "CpmiAnyObject"}],
+       "service": [{"uid": "s-hi", "name": "tcp-high", "type": "service-tcp", "port": ">1023"}],
+       "action": {"name": "Accept"}, "track": {"name": "None"},
+       "time": [{"name": "Any"}], "vpn": [{"name": "Any"}], "install-on": [{"name": "Policy Targets"}], "content": [{"name": "Any"}],
+       "comments": ""}
+    ]
+  },
+  {
+    "name": "Branch Policy Network",
+    "from": 4, "to": 5, "total": 5,
+    "rulebase": [
+      {"type": "access-rule", "name": "Finance role", "rule-number": 4, "enabled": true,
+       "source": [{"uid": "ar-fin", "name": "ar-finance", "type": "access-role"}],
+       "destination": [{"uid": "h-erp", "name": "erp-01", "type": "host", "ipv4-address": "10.80.9.9"}],
+       "service": [{"uid": "s-gre", "name": "gre", "type": "service-other", "ip-protocol": "47"}],
+       "action": {"name": "Accept"}, "track": {"name": "Log"},
+       "time": [{"name": "Any"}], "vpn": [{"name": "Any"}], "install-on": [{"name": "Policy Targets"}], "content": [{"name": "Any"}],
+       "comments": "Identity awareness"},
+      {"type": "access-rule", "name": "Disabled legacy", "rule-number": 5, "enabled": false,
+       "source": [{"name": "Any", "type": "CpmiAnyObject"}], "destination": [{"name": "Any", "type": "CpmiAnyObject"}],
+       "service": [{"name": "Any", "type": "CpmiAnyObject"}],
+       "action": {"name": "Accept"}, "track": {"name": "None"},
+       "time": [{"name": "Any"}], "vpn": [{"name": "Any"}], "install-on": [{"name": "Policy Targets"}], "content": [{"name": "Any"}],
+       "comments": "Left from migration"}
+    ]
+  }
+]

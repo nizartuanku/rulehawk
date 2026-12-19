@@ -2,3 +2,7 @@ github.com/mattn/go-sqlite3 v1.14.49 h1:B8jBHC3xhxZgxztrgruTuLucebnULQnx4W7cF7SA
 github.com/mattn/go-sqlite3 v1.14.49/go.mod h1:6JTjA44L93a0QCyJef5YvlPoKXntQPjzWv5gtm9sB6w=
 github.com/nizartuanku/hexward-core v0.1.0 h1:PsSiv3iewsOttueXjjI0KKzuzeAclgd8D/6ijURrZbg=
 github.com/nizartuanku/hexward-core v0.1.0/go.mod h1:SdyLqaUcvQkB+RziEZx0ET1jSdGQp6ifMh7HpXLMZbQ=
+github.com/nizartuanku/ruleforge v0.1.7-0.20261219134002-e3af43a24eee h1:32VlusAQgmNy+KXhkGb/glZHvnoTKjfku1zUIUMIYEE=
+github.com/nizartuanku/ruleforge v0.1.7-0.20261219134002-e3af43a24eee/go.mod h1:7nci7W3c3O4WGNDk2hWWnH10b2jCFxfn17SIPrOYEGQ=
+github.com/nizartuanku/ruleforge v0.1.7-0.20261219135030-bc37228eaed6 h1:z2TUuNCWP+HEr2E3JyaJI6szSPP957/EHzSxm1LlAO4=
+github.com/nizartuanku/ruleforge v0.1.7-0.20261219135030-bc37228eaed6/go.mod h1:7nci7W3c3O4WGNDk2hWWnH10b2jCFxfn17SIPrOYEGQ=

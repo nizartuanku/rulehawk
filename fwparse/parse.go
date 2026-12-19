@@ -17,11 +17,12 @@ type Result struct {
 	Vendor   string
 	Rules    []fwrule.Rule
 	Unparsed []string // config lines the parser did not understand
+	Notes    []Note   // what the parse did not model (object-based vendors)
 }
 
 // Vendors lists the vendor ids v0 supports.
 func Vendors() []string {
-	return []string{"iptables", "nftables", "cisco-asa", "pfsense", "fortinet"}
+	return []string{"iptables", "nftables", "cisco-asa", "pfsense", "fortinet", "paloalto", "checkpoint"}
 }
 
 // VendorLabel is a human name for a vendor id.
@@ -37,6 +38,10 @@ func VendorLabel(v string) string {
 		return "pfSense/OPNsense"
 	case "fortinet":
 		return "Fortinet FortiGate"
+	case "paloalto":
+		return "Palo Alto PAN-OS"
+	case "checkpoint":
+		return "Check Point"
 	}
 	return v
 }
@@ -52,6 +57,10 @@ func Parse(vendor, config string) (Result, error) {
 		return parsePfSense(config)
 	case "fortinet":
 		return parseFortinet(config)
+	case "paloalto":
+		return parsePANOS(config)
+	case "checkpoint":
+		return parseCheckPoint(config)
 	}
 	return Result{}, fmt.Errorf("unsupported vendor: %q (supported: %v)", vendor, Vendors())
 }

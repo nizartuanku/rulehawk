@@ -247,10 +247,18 @@ func (j Rule) SameMatch(i Rule) bool {
 }
 
 // MatchKey is a stable signature of a rule's match + action, used for drift.
+//
+// A rule scoped to an interface or zone pair carries it in the key, so the
+// same match on two zone pairs is two rules (and moving a rule to another
+// zone shows up as drift). Unscoped rules keep the original key.
 func (r Rule) MatchKey() string {
-	return string(r.Action) + "|" + norm(r.Proto) + "|" +
+	k := string(r.Action) + "|" + norm(r.Proto) + "|" +
 		joinNorm(r.SrcAddrs) + "|" + joinNorm(r.SrcPorts) + "|" +
 		joinNorm(r.DstAddrs) + "|" + joinNorm(r.DstPorts)
+	if i := norm(r.Iface); !ifaceWildcard(i) {
+		k += "|if=" + i
+	}
+	return k
 }
 
 // Summary is a short human description of the rule for findings.

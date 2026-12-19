@@ -1,0 +1,67 @@
+[
+  {
+    "name": "Network",
+    "rulebase": [
+      {"type": "access-rule", "name": "Mgmt to gateways", "rule-number": 1, "enabled": true,
+       "source": [{"uid": "n-mgmt", "name": "net-mgmt", "type": "network"}], "destination": [{"uid": "g-gw", "name": "grp-gateways", "type": "group"}],
+       "service": [{"uid": "s-ssh", "name": "ssh", "type": "service-tcp"}, {"uid": "s-https", "name": "https", "type": "service-tcp"}],
+       "action": {"uid": "a-acc", "name": "Accept"}, "track": {"name": "Log"},
+       "time": [{"uid": "any", "name": "Any"}], "vpn": [{"uid": "any", "name": "Any"}], "install-on": [{"uid": "pt", "name": "Policy Targets"}], "content": [{"uid": "any", "name": "Any"}],
+       "comments": "Management"},
+      {"type": "access-rule", "name": "Branch only", "rule-number": 2, "enabled": true,
+       "source": [{"uid": "n-br", "name": "net-branch", "type": "network"}], "destination": [{"uid": "any", "name": "Any"}],
+       "service": [{"uid": "s-https", "name": "https", "type": "service-tcp"}],
+       "action": {"uid": "a-acc", "name": "Accept"}, "track": {"name": "Log"},
+       "time": [{"uid": "any", "name": "Any"}], "vpn": [{"uid": "any", "name": "Any"}], "install-on": [{"uid": "gw-br", "name": "gw-branch-01"}], "content": [{"uid": "any", "name": "Any"}],
+       "comments": "Installed on the branch gateway only"},
+      {"type": "access-rule", "name": "Internal apps", "rule-number": 3, "enabled": true,
+       "source": [{"uid": "any", "name": "Any"}], "destination": [{"uid": "n-apps", "name": "net-apps", "type": "network"}],
+       "service": [{"uid": "any", "name": "Any"}],
+       "action": {"uid": "a-apply", "name": "Apply Layer"}, "inline-layer": "il-apps", "track": {"name": "None"},
+       "time": [{"uid": "any", "name": "Any"}], "vpn": [{"uid": "any", "name": "Any"}], "install-on": [{"uid": "pt", "name": "Policy Targets"}], "content": [{"uid": "any", "name": "Any"}],
+       "comments": "Sub-policy for the app network"},
+      {"type": "access-rule", "name": "Apps HTTPS", "rule-number": 4, "enabled": true,
+       "source": [{"uid": "any", "name": "Any"}], "destination": [{"uid": "n-apps", "name": "net-apps", "type": "network"}],
+       "service": [{"uid": "s-https", "name": "https", "type": "service-tcp"}],
+       "action": {"uid": "a-acc", "name": "Accept"}, "track": {"name": "Log"},
+       "time": [{"uid": "any", "name": "Any"}], "vpn": [{"uid": "any", "name": "Any"}], "install-on": [{"uid": "pt", "name": "Policy Targets"}], "content": [{"uid": "any", "name": "Any"}],
+       "comments": "Not shadowed: the inline layer above does not terminate"},
+      {"type": "access-rule", "name": "Cleanup", "rule-number": 5, "enabled": true,
+       "source": [{"uid": "any", "name": "Any"}], "destination": [{"uid": "any", "name": "Any"}], "service": [{"uid": "any", "name": "Any"}],
+       "action": {"uid": "a-drop", "name": "Drop"}, "track": {"name": "Log"},
+       "time": [{"uid": "any", "name": "Any"}], "vpn": [{"uid": "any", "name": "Any"}], "install-on": [{"uid": "pt", "name": "Policy Targets"}], "content": [{"uid": "any", "name": "Any"}],
+       "comments": "Cleanup"}
+    ],
+    "objects-dictionary": [
+      {"uid": "any", "name": "Any", "type": "CpmiAnyObject"},
+      {"uid": "n-mgmt", "name": "net-mgmt", "type": "network", "subnet4": "10.250.0.0", "mask-length4": 24},
+      {"uid": "h-gw1", "name": "gw-hq-01", "type": "host", "ipv4-address": "10.250.1.1"},
+      {"uid": "h-gw2", "name": "gw-hq-02", "type": "host", "ipv4-address": "10.250.1.2"},
+      {"uid": "g-gw", "name": "grp-gateways", "type": "group", "members": ["h-gw1", "h-gw2"]},
+      {"uid": "n-br", "name": "net-branch", "type": "network", "subnet4": "10.60.0.0", "mask-length4": 16},
+      {"uid": "n-apps", "name": "net-apps", "type": "network", "subnet4": "10.70.0.0", "mask-length4": 16},
+      {"uid": "s-ssh", "name": "ssh", "type": "service-tcp", "port": "22"},
+      {"uid": "s-https", "name": "https", "type": "service-tcp", "port": "443"}
+    ]
+  },
+  {
+    "name": "Application",
+    "rulebase": [
+      {"type": "access-rule", "name": "Block social", "rule-number": 1, "enabled": true,
+       "source": [{"uid": "any", "name": "Any"}], "destination": [{"uid": "inet", "name": "Internet", "type": "CpmiAnyObject"}],
+       "service": [{"uid": "app-fb", "name": "Facebook", "type": "application-site"}],
+       "action": {"uid": "a-drop", "name": "Drop"}, "track": {"name": "Log"},
+       "time": [{"uid": "any", "name": "Any"}], "vpn": [{"uid": "any", "name": "Any"}], "install-on": [{"uid": "pt", "name": "Policy Targets"}], "content": [{"uid": "any", "name": "Any"}],
+       "comments": "Application control"},
+      {"type": "access-rule", "name": "Allow rest", "rule-number": 2, "enabled": true,
+       "source": [{"uid": "any", "name": "Any"}], "destination": [{"uid": "any", "name": "Any"}], "service": [{"uid": "any", "name": "Any"}],
+       "action": {"uid": "a-acc", "name": "Accept"}, "track": {"name": "None"},
+       "time": [{"uid": "any", "name": "Any"}], "vpn": [{"uid": "any", "name": "Any"}], "install-on": [{"uid": "pt", "name": "Policy Targets"}], "content": [{"uid": "any", "name": "Any"}],
+       "comments": "Application layer default"}
+    ],
+    "objects-dictionary": [
+      {"uid": "any", "name": "Any", "type": "CpmiAnyObject"},
+      {"uid": "app-fb", "name": "Facebook", "type": "application-site"}
+    ]
+  }
+]

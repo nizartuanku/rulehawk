@@ -12,7 +12,8 @@ Firewall rule bases rot. Rules get added and never removed, a broad `allow`
 quietly shadows the `deny` that was supposed to protect something, and nobody
 remembers why rule 47 exists. RuleHawk reads an exported config and surfaces the
 dangerous parts — worst first, in plain language — for iptables/nftables, Cisco
-ASA, pfSense/OPNsense, and FortiGate, all the same way.
+ASA, pfSense/OPNsense, FortiGate, Palo Alto PAN-OS and Check Point, all the same
+way.
 
 - **Shadowed & duplicate rules** — the high-risk case: an `allow` above a `deny`, so the deny never fires and traffic you think you block is allowed.
 - **Permissive rules** — `any → any` on all ports, any-source allows, wide port ranges — the rules an auditor circles.
@@ -55,11 +56,19 @@ RuleHawk audits an **exported** config — it never logs in to a device:
 - **Cisco ASA** — `show running-config access-list`
 - **pfSense / OPNsense** — Diagnostics → Backup/Restore → `config.xml`
 - **FortiGate** — `show firewall policy`
+- **Palo Alto PAN-OS** — set format: `set cli config-output-format set`, then
+  `configure` and `show` ([details](docs/vendors/paloalto.md))
+- **Check Point** — Management API JSON: `mgmt_cli show access-rulebase name
+  "Network" details-level full use-object-dictionary true limit 500 --format json`
+  ([details](docs/vendors/checkpoint.md))
+
+Step-by-step: [`docs/INSTALL.md`](docs/INSTALL.md) and
+[`docs/USER-GUIDE.md`](docs/USER-GUIDE.md).
 
 ## Try it in five minutes
 
 You don't need a config of your own to see what RuleHawk does. The repository
-ships four anonymised ones — [`docs/samples/`](docs/samples/) — one per vendor.
+ships six anonymised ones — [`docs/samples/`](docs/samples/) — one per vendor.
 
 1. **Start it.** `docker run -d -p 127.0.0.1:8426:8426 -v rulehawk-data:/data hexward/rulehawk:latest`
 2. **Open** `http://127.0.0.1:8426`.
@@ -177,12 +186,20 @@ buy: [`docs/FAQ.md`](docs/FAQ.md).
 
 ## Supported vendors
 
-iptables/nftables, Cisco ASA, pfSense/OPNsense, and Fortinet FortiGate.
+iptables/nftables, Cisco ASA, pfSense/OPNsense, Fortinet FortiGate, Palo Alto
+PAN-OS (set format) and Check Point (Management API JSON).
+
+Palo Alto and Check Point are read by the same parsers as
+[RuleForge](https://github.com/nizartuanku/ruleforge), then flattened into
+RuleHawk's rule model: objects and groups resolve to addresses and ports, zone
+pairs and policy layers keep rules apart, and any match the model cannot
+represent (App-ID, user, schedule, negation, FQDN) makes the rule *conditional*
+rather than guessed at.
 
 **Roadmap.** Cisco, Palo Alto, Check Point and Fortinet are the base for every
-Hexward tool that reads firewall data. Palo Alto PAN-OS and Check Point are next
-for RuleHawk, then Cisco FTD. Each is a parser against the shared rule model, so
-every check lights up for a new vendor the moment its config parses.
+Hexward tool that reads firewall data. Cisco FTD is next for RuleHawk. Each
+vendor is a parser against the shared rule model, so every check lights up for
+a new vendor the moment its config parses.
 
 ## Working with the other Hexward tools
 
@@ -292,6 +309,15 @@ not simulate full packet flow through NAT, policy routing, or stateful
 connection tracking — it catches rule-base problems (shadowing, permissiveness,
 hygiene, drift), not every possible runtime behaviour. Named objects it can't
 resolve to a CIDR are compared by name; it won't claim coverage it can't prove.
+
+For Palo Alto and Check Point in this release: PAN-OS is read in set format
+only (not the XML export); Panorama pre/post ordering, Check Point Multi-Domain,
+NAT and routing are not audited; FQDN objects, dynamic groups, external lists,
+access roles and application objects are not resolved, so rules using them are
+audited as conditional and listed. Interaction between Check Point ordered
+layers, and Check Point implied rules, are not evaluated. Every one of these is
+reported as a `model.*` finding on the audit itself, never left silent. The
+sample configs are synthetic, written in each vendor's export format.
 The optional AI narration explains a finding in plain language; it never
 decides what counts as a finding or how severe it is — RuleHawk's own engine
 always does both, whether or not the narration feature is turned on.

@@ -1,0 +1,70 @@
+{
+  "name": "Network",
+  "from": 1,
+  "to": 8,
+  "total": 8,
+  "rulebase": [
+    {
+      "type": "access-section",
+      "name": "Inbound",
+      "rulebase": [
+        {"type": "access-rule", "name": "Partner HTTPS", "rule-number": 1, "enabled": true,
+         "source": ["n-partner"], "destination": ["h-web"], "service": ["s-https"],
+         "action": "a-accept", "track": {"type": "u-tlog", "name": "Log"}, "time": ["any"], "vpn": ["any"],
+         "install-on": ["pt"], "content": ["any"], "comments": "Partner portal"},
+        {"type": "access-rule", "name": "Block compromised host", "rule-number": 2, "enabled": true,
+         "source": ["h-bad"], "destination": ["h-web"], "service": ["s-https"],
+         "action": "a-drop", "track": {"type": "u-tlog", "name": "Log"}, "time": ["any"], "vpn": ["any"],
+         "install-on": ["pt"], "content": ["any"], "comments": "Added after incident"},
+        {"type": "access-rule", "name": "Web to DMZ", "rule-number": 3, "enabled": true,
+         "source": ["any"], "destination": ["g-dmz"], "service": ["s-https", "s-http"],
+         "action": "a-accept", "track": {"type": "u-tlog", "name": "Log"}, "time": ["any"], "vpn": ["any"],
+         "install-on": ["pt"], "content": ["any"], "comments": "Public web"},
+        {"type": "access-rule", "name": "Office hours SSH", "rule-number": 4, "enabled": true,
+         "source": ["n-admin"], "destination": ["g-dmz"], "service": ["s-ssh"],
+         "action": "a-accept", "track": {"type": "u-tlog", "name": "Log"}, "time": ["t-office"], "vpn": ["any"],
+         "install-on": ["pt"], "content": ["any"], "comments": "Admins in office hours"}
+      ]
+    },
+    {
+      "type": "access-section",
+      "name": "Outbound",
+      "rulebase": [
+        {"type": "access-rule", "name": "Not LAN", "rule-number": 5, "enabled": true,
+         "source": ["n-lan"], "source-negate": true, "destination": ["any"], "service": ["any"],
+         "action": "a-drop", "track": {"type": "u-tlog", "name": "Log"}, "time": ["any"], "vpn": ["any"],
+         "install-on": ["pt"], "content": ["any"], "comments": "Only LAN may go out"},
+        {"type": "access-rule", "name": "LAN web", "rule-number": 6, "enabled": true,
+         "source": ["n-lan"], "destination": ["any"], "service": ["s-https"],
+         "action": "a-ask", "track": {"type": "u-none", "name": "None"}, "time": ["any"], "vpn": ["any"],
+         "install-on": ["pt"], "content": ["any"], "comments": "UserCheck ask"},
+        {"type": "access-rule", "name": "Any any temp", "rule-number": 7, "enabled": true,
+         "source": ["any"], "destination": ["any"], "service": ["any"],
+         "action": "a-accept", "track": {"type": "u-none", "name": "None"}, "time": ["any"], "vpn": ["any"],
+         "install-on": ["pt"], "content": ["any"], "comments": ""},
+        {"type": "access-rule", "name": "Cleanup", "rule-number": 8, "enabled": true,
+         "source": ["any"], "destination": ["any"], "service": ["any"],
+         "action": "a-drop", "track": {"type": "u-tlog", "name": "Log"}, "time": ["any"], "vpn": ["any"],
+         "install-on": ["pt"], "content": ["any"], "comments": "Cleanup rule"}
+      ]
+    }
+  ],
+  "objects-dictionary": [
+    {"uid": "any", "name": "Any", "type": "CpmiAnyObject"},
+    {"uid": "pt", "name": "Policy Targets", "type": "Global"},
+    {"uid": "a-accept", "name": "Accept", "type": "RulebaseAction"},
+    {"uid": "a-drop", "name": "Drop", "type": "RulebaseAction"},
+    {"uid": "a-ask", "name": "Ask", "type": "RulebaseAction"},
+    {"uid": "n-partner", "name": "net-partner", "type": "network", "subnet4": "172.16.8.0", "mask-length4": 21},
+    {"uid": "h-bad", "name": "host-compromised", "type": "host", "ipv4-address": "172.16.9.31"},
+    {"uid": "h-web", "name": "srv-web", "type": "host", "ipv4-address": "172.20.10.15"},
+    {"uid": "h-web2", "name": "srv-web-2", "type": "host", "ipv4-address": "172.20.10.16"},
+    {"uid": "g-dmz", "name": "grp-dmz-web", "type": "group", "members": ["h-web", "h-web2"]},
+    {"uid": "n-admin", "name": "net-admin", "type": "network", "subnet4": "10.99.0.0", "mask-length4": 24},
+    {"uid": "n-lan", "name": "net-lan", "type": "network", "subnet4": "10.100.0.0", "mask-length4": 16},
+    {"uid": "s-https", "name": "https", "type": "service-tcp", "port": "443"},
+    {"uid": "s-http", "name": "http", "type": "service-tcp", "port": "80"},
+    {"uid": "s-ssh", "name": "ssh", "type": "service-tcp", "port": "22"},
+    {"uid": "t-office", "name": "office-hours", "type": "time"}
+  ]
+}
