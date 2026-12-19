@@ -177,9 +177,12 @@ buy: [`docs/FAQ.md`](docs/FAQ.md).
 
 ## Supported vendors
 
-iptables/nftables, Cisco ASA, pfSense/OPNsense, and Fortinet FortiGate. Cisco
-FTD and Palo Alto are on the roadmap — each is a parser against the shared rule
-model, so every check lights up for a new vendor the moment its config parses.
+iptables/nftables, Cisco ASA, pfSense/OPNsense, and Fortinet FortiGate.
+
+**Roadmap.** Cisco, Palo Alto, Check Point and Fortinet are the base for every
+Hexward tool that reads firewall data. Palo Alto PAN-OS and Check Point are next
+for RuleHawk, then Cisco FTD. Each is a parser against the shared rule model, so
+every check lights up for a new vendor the moment its config parses.
 
 ## Working with the other Hexward tools
 
