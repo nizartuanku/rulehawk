@@ -6,3 +6,5 @@ patchlight-license.key
 issuer.key
 dist/
 node_modules/
+# Local run logs (e.g. nohup output) never belong in the repository.
+*.log

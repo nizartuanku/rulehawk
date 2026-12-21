@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Repository hygiene: a stray local run log (`rh.log`) is no longer tracked, and `*.log` is ignored.
+
 ## 0.2.0 — 2026-12-19
 
 - **Palo Alto PAN-OS and Check Point.** Two new vendors in the same audit: PAN-OS security rulebases from the configuration in set format (`paloalto`), and Check Point access layers from the Management API JSON (`checkpoint`, `show access-rulebase … --format json`). Both are read by RuleForge's parsers and flattened into RuleHawk's rule model, so shadowing, duplicates, permissive rules, hygiene and drift work for them unchanged.
