@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Docs: Honest limits now says that several Cisco ASA access lists or iptables chains in one config are read as a single list in 0.2.0, which can report shadowing between lists and miss drift in one of them, and that a FortiGate config without any policy shows 0 findings.
 - Repository hygiene: a stray local run log (`rh.log`) is no longer tracked, and `*.log` is ignored.
 
 ## 0.2.0 — 2026-12-19

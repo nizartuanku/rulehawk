@@ -310,6 +310,21 @@ connection tracking — it catches rule-base problems (shadowing, permissiveness
 hygiene, drift), not every possible runtime behaviour. Named objects it can't
 resolve to a CIDR are compared by name; it won't claim coverage it can't prove.
 
+**Cisco ASA and iptables: audit one rule list at a time in this release.** When
+the text you paste holds several ASA access lists or several iptables chains,
+RuleHawk 0.2.0 reads them as one long list. A closing `deny ip any any` in one
+access list is then reported as shadowing the rules of the next one, and a deny
+can be reported as "never applies" because of a permit in a different list.
+Drift has the reverse problem: a rule removed from one list is not reported
+while an identical rule remains in another. Until this is fixed, save each
+access list or chain as its own config, for example from
+`show running-config access-list <name>`. The free edition holds one config at a
+time, so there you audit them one after another.
+
+**FortiGate: check the rule count.** Text that contains no FortiGate policy is
+accepted and shows 0 findings instead of a warning. If the save answers
+`"rules":0`, nothing was audited.
+
 For Palo Alto and Check Point in this release: PAN-OS is read in set format
 only (not the XML export); Panorama pre/post ordering, Check Point Multi-Domain,
 NAT and routing are not audited; FQDN objects, dynamic groups, external lists,

@@ -107,7 +107,9 @@ an any-source rule is a decision you made rather than one you inherited. Work
 the `high` findings first.
 
 **It says my rule is shadowed but I think it fires.** Two cases are worth
-checking: rules on different interfaces are never compared, and a rule matching
+checking: rules on different interfaces are never compared (Cisco ASA access
+lists and iptables chains are the exception in 0.2.0: audit one list at a time,
+see *Honest limits* in the README), and a rule matching
 on connection state or another condition RuleHawk does not model is never
 treated as covering anything. If neither applies and you still think it is
 wrong, open an issue with the two rules — that is a bug worth fixing.
