@@ -45,9 +45,10 @@ configure them. Be precise about what each one means:
 - **Webhook** (`-webhook`) and **syslog** (`-syslog host:port`) go to an address
   you choose. Point them at your own infrastructure and nothing leaves your
   network. The webhook payload is the full finding, evidence included.
-- **Slack, Telegram and email** are Pro-tier channels that reach third-party
-  services by definition — api.telegram.org, Slack's servers, your mail
-  provider. What travels is the finding text: severity, check, config name, and
+- **Slack, Telegram and email** are listed as Pro-tier channels, but no current build
+  has a setting for them. If they ship, they reach third-party services by
+  definition — api.telegram.org, Slack's servers, your mail
+  provider. What would travel is the finding text: severity, check, config name, and
   the finding title, which for a drift finding contains the rule summary and so
   can carry addresses and ports. Not the config itself, and not the evidence.
 

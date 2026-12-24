@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Fixed: deleting a config now resolves its findings.** Up to 0.2.0 they stayed open, with no config behind them, and kept counting in the dashboard totals. Deleting a config now resolves them at once and sends the usual "resolved" events to your alert channels and SIEM export. A scan that is still running when the config is deleted cannot bring them back.
+- On the first start after upgrading, open findings left behind by configs deleted earlier are resolved the same way. Suppressed findings and history are kept.
+- Docs: the README says plainly that the email, Slack, Telegram, PagerDuty and MS Teams channels in the edition table are not in any current build. Webhook, syslog and the SIEM export are.
 - Docs: Honest limits now says that several Cisco ASA access lists or iptables chains in one config are read as a single list in 0.2.0, which can report shadowing between lists and miss drift in one of them, and that a FortiGate config without any policy shows 0 findings.
 - Repository hygiene: a stray local run log (`rh.log`) is no longer tracked, and `*.log` is ignored.
 

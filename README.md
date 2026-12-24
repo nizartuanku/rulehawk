@@ -120,6 +120,8 @@ and adds team features:
 | History | 30 days | 1 year | unlimited |
 | Support | community | email | priority |
 
+**Email, Slack, Telegram, PagerDuty and MS Teams are not available.** No current RuleHawk build, free or paid, has a setting for them: every edition sends alerts by webhook and syslog, plus the SIEM export. Do not buy Pro or Team for those channels today.
+
 **Whop sells paid licences only.** Free: github.com/nizartuanku/rulehawk — this repository is the free edition, Apache-2.0, no time limit; nothing on Whop is free, so try it here first.
 
 Licensing is offline: an expired or absent key simply returns to free limits.
