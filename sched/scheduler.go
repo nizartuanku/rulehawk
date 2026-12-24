@@ -84,6 +84,10 @@ type Scheduler struct {
 	OnResult func(Result)
 	OnError  func(ScanError)
 
+	// recMu makes "is this target still registered? then reconcile" one step, so
+	// a scan already running when its target is closed cannot reopen findings.
+	recMu sync.Mutex
+
 	mu      sync.Mutex
 	modules map[string]registration
 	ctx     context.Context // set by Start; used for add-time immediate scans
@@ -173,6 +177,43 @@ func (s *Scheduler) RemoveTarget(moduleID, canonical string) {
 		delete(reg.targets, canonical)
 	}
 	s.mu.Unlock()
+}
+
+// CloseTarget stops scanning a target whose subject is gone (a deleted config)
+// and resolves its open findings: they describe something that no longer
+// exists. History and suppressed findings are kept.
+func (s *Scheduler) CloseTarget(moduleID, canonical string) error {
+	s.mu.Lock()
+	reg, ok := s.modules[moduleID]
+	s.mu.Unlock()
+	if !ok {
+		return errors.New("unknown module: " + moduleID)
+	}
+	s.RemoveTarget(moduleID, canonical)
+
+	info := reg.info
+	info.ResolveAfter = 1 // gone for good, not merely absent from one scan
+	start := time.Now()
+	s.recMu.Lock()
+	res, err := s.engine.Reconcile(info, canonical, nil)
+	s.recMu.Unlock()
+	if err != nil {
+		return err
+	}
+	if s.OnResult != nil {
+		s.OnResult(Result{
+			Module: moduleID, Target: core.Target{Raw: canonical, Canonical: canonical},
+			Reconcile: res, Duration: time.Since(start),
+		})
+	}
+	return nil
+}
+
+func (s *Scheduler) isRegistered(moduleID, canonical string) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	_, ok := s.modules[moduleID].targets[canonical]
+	return ok
 }
 
 // Start launches one loop goroutine per registered module. Idempotent-hostile
@@ -322,7 +363,13 @@ func (s *Scheduler) scanOne(ctx context.Context, reg registration, t core.Target
 		return err
 	}
 
+	s.recMu.Lock()
+	if !s.isRegistered(reg.info.ID, t.Canonical) {
+		s.recMu.Unlock()
+		return nil // removed while this scan ran; its result is about nothing
+	}
 	res, err := s.engine.Reconcile(reg.info, t.Canonical, findings)
+	s.recMu.Unlock()
 	if err != nil {
 		return err
 	}

@@ -301,3 +301,59 @@ func TestScheduler_StopCancelsAndWaitsForInflight(t *testing.T) {
 		t.Fatal("Stop did not return promptly after cancelling in-flight scan")
 	}
 }
+
+// Closing a target resolves its open findings at once, whatever the module's
+// ResolveAfter threshold, and reports them so "resolved" alerts go out.
+func TestScheduler_CloseTargetResolvesFindings(t *testing.T) {
+	fc := &fakeCollector{
+		info:    core.ModuleInfo{ID: "fake", DefaultInterval: time.Hour, ResolveAfter: 3},
+		produce: func(t core.Target) []core.Finding { return []core.Finding{demoFinding(t.Canonical)} },
+	}
+	s, ms := newSched(fc, Config{})
+	s.AddTarget("fake", "gone")
+	s.AddTarget("fake", "stays")
+	if err := s.ScanNow(context.Background(), "fake"); err != nil {
+		t.Fatal(err)
+	}
+	var got []core.Finding
+	s.OnResult = func(r Result) { got = append(got, r.Reconcile.Resolved...) }
+	if err := s.CloseTarget("fake", "gone"); err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 1 || got[0].Target != "gone" {
+		t.Errorf("resolved events = %+v, want the one finding of the closed target", got)
+	}
+	open, _ := ms.ListOpen("fake")
+	if len(open) != 1 || open[0].Target != "stays" {
+		t.Errorf("open = %+v, want only the finding of the remaining target", open)
+	}
+}
+
+// A scan that is still running when its target is closed must not write its
+// findings back afterwards.
+func TestScheduler_CloseTargetBeatsRunningScan(t *testing.T) {
+	started, release := make(chan struct{}), make(chan struct{})
+	fc := &fakeCollector{
+		info: core.ModuleInfo{ID: "fake", DefaultInterval: time.Hour},
+		produce: func(t core.Target) []core.Finding {
+			close(started)
+			<-release
+			return []core.Finding{demoFinding(t.Canonical)}
+		},
+	}
+	s, ms := newSched(fc, Config{})
+	s.AddTarget("fake", "gone")
+	done := make(chan error, 1)
+	go func() { done <- s.ScanNow(context.Background(), "fake") }()
+	<-started
+	if err := s.CloseTarget("fake", "gone"); err != nil {
+		t.Fatal(err)
+	}
+	close(release)
+	if err := <-done; err != nil {
+		t.Fatal(err)
+	}
+	if open, _ := ms.ListOpen("fake"); len(open) != 0 {
+		t.Fatalf("%d findings came back after the target was closed", len(open))
+	}
+}

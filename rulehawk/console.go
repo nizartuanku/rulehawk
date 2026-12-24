@@ -11,12 +11,12 @@ import (
 // Console serves RuleHawk's config endpoints: upload/replace a config, set the
 // current config as the drift baseline, list configs, and delete one. The cmd
 // wires OnSaved (register the scheduler target + persist + trigger an immediate
-// re-audit) and OnDelete.
+// re-audit) and OnDelete (stop auditing it and resolve its findings).
 type Console struct {
 	Store    Store
 	Caps     func() int // max configs for the tier (0 = unlimited)
 	OnSaved  func(name string) error
-	OnDelete func(name string)
+	OnDelete func(name string) error
 }
 
 // Register mounts the console routes.
@@ -150,12 +150,15 @@ func (c *Console) handleDelete(w http.ResponseWriter, r *http.Request) {
 		httpErr(w, http.StatusBadRequest, "name is required")
 		return
 	}
-	if c.OnDelete != nil {
-		c.OnDelete(name)
-	}
 	if err := c.Store.DeleteConfig(name); err != nil {
 		httpErr(w, http.StatusInternalServerError, err.Error())
 		return
+	}
+	if c.OnDelete != nil {
+		if err := c.OnDelete(name); err != nil {
+			httpErr(w, http.StatusInternalServerError, err.Error())
+			return
+		}
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"deleted": name})
 }

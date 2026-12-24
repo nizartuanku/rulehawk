@@ -119,9 +119,11 @@ func main() {
 			}
 			return st.SaveTarget(modID, name, name)
 		},
-		OnDelete: func(name string) {
-			scheduler.RemoveTarget(modID, name)
-			_ = st.DeleteTarget(modID, name)
+		OnDelete: func(name string) error {
+			if err := st.DeleteTarget(modID, name); err != nil {
+				return err
+			}
+			return scheduler.CloseTarget(modID, name)
 		},
 	}
 	server.ExtraRoutes = console.Register
@@ -138,6 +140,11 @@ func main() {
 		disp := notify.NewDispatcher(notify.Config{}, channels...)
 		notify.BindScheduler(scheduler, disp)
 		defer disp.Close()
+	}
+
+	// Up to 0.2.0, deleting a config left its findings open. Close those now.
+	if err := closeOrphans(st, cfgStore, scheduler, modID); err != nil {
+		fmt.Fprintln(os.Stderr, "rulehawk: closing findings of deleted configs: "+err.Error())
 	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -160,6 +167,29 @@ func main() {
 	if err := httpSrv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 		fatal(err.Error())
 	}
+}
+
+// closeOrphans resolves open findings whose config no longer exists.
+func closeOrphans(findings store.Store, configs rulehawk.Store, s *sched.Scheduler, modID string) error {
+	open, err := findings.ListOpen(modID)
+	if err != nil {
+		return err
+	}
+	done := map[string]bool{}
+	for _, r := range open {
+		if done[r.Target] {
+			continue
+		}
+		done[r.Target] = true
+		if _, exists, err := configs.GetConfig(r.Target); err != nil {
+			return err
+		} else if !exists {
+			if err := s.CloseTarget(modID, r.Target); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
 }
 
 func fatal(msg string) {
