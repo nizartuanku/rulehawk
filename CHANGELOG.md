@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Docs: the README says plainly that the custom scan interval in the edition table is not in any current build.
 - Docs: the README says plainly that multi-user, listed for Team in the edition table, is not in any current build.
 - **Fixed: deleting a config now resolves its findings.** Up to 0.2.0 they stayed open, with no config behind them, and kept counting in the dashboard totals. Deleting a config now resolves them at once and sends the usual "resolved" events to your alert channels and SIEM export. A scan that is still running when the config is deleted cannot bring them back.
 - On the first start after upgrading, open findings left behind by configs deleted earlier are resolved the same way. Suppressed findings and history are kept.

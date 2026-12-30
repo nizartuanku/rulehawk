@@ -124,6 +124,8 @@ and adds team features:
 
 **Multi-user is not built yet.** No current RuleHawk build, free or paid, has user accounts, roles or a login: the Team licence lifts the limits above, and whoever can reach the dashboard can use all of it. Keep it on localhost, or put a reverse proxy with authentication in front of it. Do not buy Team for multi-user today.
 
+**A custom scan interval is not available.** No current RuleHawk build, free or paid, has a setting for it: every edition scans every 24 hours. Pro and Team add **Scan now** to the dashboard. Do not buy Pro or Team for a custom interval today.
+
 **Whop sells paid licences only.** Free: github.com/nizartuanku/rulehawk — this repository is the free edition, Apache-2.0, no time limit; nothing on Whop is free, so try it here first.
 
 Licensing is offline: an expired or absent key simply returns to free limits.
