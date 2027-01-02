@@ -367,6 +367,7 @@ func TestShadowEquivalenceRandom(t *testing.T) {
 				SrcPorts:    portPool[pick(len(portPool))],
 				DstPorts:    portPool[pick(len(portPool))],
 				Iface:       ifaces[pick(len(ifaces))],
+				Scope:       []string{"", "a", "b"}[pick(3)],
 				Enabled:     pick(10) != 0,
 				Conditional: pick(12) == 0,
 			}

@@ -32,6 +32,7 @@ type Rule struct {
 	SrcPorts  []string // "any" | "80" | "1000-2000"
 	DstPorts  []string
 	Iface     string // interface or zone, if known
+	Scope     string // rule list the rule belongs to (ASA ACL, iptables chain); "" if the config is one list
 	Direction string // "in" | "out" | ""
 	Enabled   bool
 	Log       bool
@@ -232,7 +233,8 @@ func (j Rule) Covers(i Rule) bool {
 	if j.Conditional {
 		return false // j matches only a subset we can't see; claim nothing
 	}
-	return ifaceCovers(j.Iface, i.Iface) &&
+	return norm(j.Scope) == norm(i.Scope) && // two rule lists never see each other's packets first
+		ifaceCovers(j.Iface, i.Iface) &&
 		protoCovers(j.Proto, i.Proto) &&
 		addrsCover(j.SrcAddrs, i.SrcAddrs) &&
 		addrsCover(j.DstAddrs, i.DstAddrs) &&
@@ -257,6 +259,9 @@ func (r Rule) MatchKey() string {
 		joinNorm(r.DstAddrs) + "|" + joinNorm(r.DstPorts)
 	if i := norm(r.Iface); !ifaceWildcard(i) {
 		k += "|if=" + i
+	}
+	if s := norm(r.Scope); s != "" {
+		k += "|list=" + s
 	}
 	return k
 }

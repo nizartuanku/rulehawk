@@ -12,9 +12,14 @@ import (
 // simple heuristic.
 func parseIptables(vendor, config string) (Result, error) {
 	res := Result{Vendor: vendor}
+	table := "filter"
 	for _, raw := range strings.Split(config, "\n") {
 		line := strings.TrimSpace(raw)
-		if line == "" || strings.HasPrefix(line, "#") || strings.HasPrefix(line, "*") ||
+		if strings.HasPrefix(line, "*") {
+			table = strings.TrimSpace(line[1:])
+			continue
+		}
+		if line == "" || strings.HasPrefix(line, "#") ||
 			strings.HasPrefix(line, ":") || line == "COMMIT" {
 			continue
 		}
@@ -27,6 +32,9 @@ func parseIptables(vendor, config string) (Result, error) {
 			res.Unparsed = append(res.Unparsed, line)
 			continue
 		}
+		// A packet walks one chain at a time, so a rule only competes with
+		// the rules of its own table and chain.
+		r.Scope = table + "/" + r.Name
 		res.Rules = append(res.Rules, r)
 	}
 	res.Rules = reindex(res.Rules)

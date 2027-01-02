@@ -38,6 +38,7 @@ type coverIndex struct {
 	ifaceEq   map[string]postings
 	protoWild postings
 	protoEq   map[string]postings
+	scopeEq   map[string]postings
 	src       addrDim
 	dst       addrDim
 	sport     portDim
@@ -50,6 +51,7 @@ func newCoverIndex() *coverIndex {
 	ix := &coverIndex{
 		ifaceEq: map[string]postings{},
 		protoEq: map[string]postings{},
+		scopeEq: map[string]postings{},
 	}
 	ix.src.init()
 	ix.dst.init()
@@ -78,6 +80,8 @@ func ifaceWildcard(a string) bool {
 // coverer. The caller only adds rules that can cover at all: enabled,
 // terminating (action != Other), and unconditional.
 func (ix *coverIndex) add(idx int32, r Rule) {
+	sc := norm(r.Scope)
+	ix.scopeEq[sc] = append(ix.scopeEq[sc], idx)
 	if ifaceWildcard(r.Iface) {
 		ix.ifaceWild = append(ix.ifaceWild, idx)
 	} else {
@@ -99,8 +103,9 @@ func (ix *coverIndex) add(idx int32, r Rule) {
 // firstCoverer returns the lowest index j already added whose rule covers ri,
 // or -1. rules is the full slice the indexed positions point into.
 func (ix *coverIndex) firstCoverer(rules []Rule, ri Rule) int {
-	dims := make([][]postings, 0, 6)
+	dims := make([][]postings, 0, 7)
 	dims = append(dims,
+		pair(ix.scopeEq[norm(ri.Scope)], nil),
 		pair(ix.ifaceWild, ix.ifaceEq[norm(ri.Iface)]),
 		pair(ix.protoWild, ix.protoEq[norm(ri.Proto)]),
 		ix.src.query(ri.SrcAddrs),

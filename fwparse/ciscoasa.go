@@ -46,6 +46,7 @@ func parseCiscoASA(config string) (Result, error) {
 			continue
 		}
 		r.Desc = remarks[acl]
+		r.Scope = acl // each ACL is its own list; rules in two ACLs never compete
 		res.Rules = append(res.Rules, r)
 	}
 	res.Rules = reindex(res.Rules)
