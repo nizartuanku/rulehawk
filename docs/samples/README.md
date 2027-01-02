@@ -21,8 +21,8 @@ Two rules with an identical match produce one finding, not two, so a duplicate
 pair collapses — which is why the ASA file reports 10 rather than one per issue
 per rule.
 
-These counts are from 0.2.0. The `info` findings (`model.*`) describe the
-audit itself — for example how many rules carry a match RuleHawk does not
+These counts are from 0.2.0 and are the same in 0.2.1. The
+`info` findings (`model.*`) describe the audit itself — for example how many rules carry a match RuleHawk does not
 model — not a problem in the rule base; `iptables-save.txt` gained one in 0.2.0
 for its connection-state rules. The other counts are unchanged since 0.1.1. Version 0.1.0 reported many more,
 because a rule scoped to one interface, and a rule matching on connection

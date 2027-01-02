@@ -316,16 +316,13 @@ connection tracking — it catches rule-base problems (shadowing, permissiveness
 hygiene, drift), not every possible runtime behaviour. Named objects it can't
 resolve to a CIDR are compared by name; it won't claim coverage it can't prove.
 
-**Cisco ASA and iptables: audit one rule list at a time in this release.** When
-the text you paste holds several ASA access lists or several iptables chains,
-RuleHawk 0.2.0 reads them as one long list. A closing `deny ip any any` in one
-access list is then reported as shadowing the rules of the next one, and a deny
-can be reported as "never applies" because of a permit in a different list.
-Drift has the reverse problem: a rule removed from one list is not reported
-while an identical rule remains in another. Until this is fixed, save each
-access list or chain as its own config, for example from
-`show running-config access-list <name>`. The free edition holds one config at a
-time, so there you audit them one after another.
+**Cisco ASA and iptables: each rule list is audited on its own.** Rules are
+compared only inside the same ASA access list, or the same iptables table and
+chain, so you can paste `show running-config access-list` or a full
+`iptables-save`. RuleHawk does not check which interface an access list is
+applied to, and it does not follow a jump from one iptables chain to another.
+Renaming a list shows up as drift for every rule in it. Versions up to 0.2.0
+read all lists as one; if you audited such a config there, audit it again.
 
 **FortiGate: check the rule count.** Text that contains no FortiGate policy is
 accepted and shows 0 findings instead of a warning. If the save answers

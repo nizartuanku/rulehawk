@@ -1,14 +1,17 @@
 # Changelog
 
-## Unreleased
+## 0.2.1 — 2027-01-02
 
+- **Fixed: rules in different Cisco ASA access lists, or different iptables chains, are no longer compared with each other.** Up to 0.2.0 a config with several lists was read as one long list. A deny that works could be reported as "never applies" because of a permit in another list, and a closing `deny ip any any` was reported as shadowing the rules of the next list. **If you audited such a config with 0.2.0 or earlier, audit it again, and do not remove a rule because of an old shadow finding.** Shadowing inside one list is reported as before.
+- **Fixed: drift now sees a rule removed from one list while an identical rule stays in another.** Up to 0.2.0 that removal was not reported.
+- **Upgrade note, Cisco ASA and iptables only.** Findings now belong to their access list or chain, so their identity changes once: after the upgrade the old findings resolve and the ones that still apply come back as new, which also sends alerts if you use them. Findings you suppressed or acknowledged on these configs need to be marked again. Baselines are kept. Counts on the shipped samples are unchanged.
 - Docs: the README says plainly that the custom scan interval in the edition table is not in any current build.
 - Docs: the README says plainly that multi-user, listed for Team in the edition table, is not in any current build.
 - **Fixed: deleting a config now resolves its findings.** Up to 0.2.0 they stayed open, with no config behind them, and kept counting in the dashboard totals. Deleting a config now resolves them at once and sends the usual "resolved" events to your alert channels and SIEM export. A scan that is still running when the config is deleted cannot bring them back.
 - On the first start after upgrading, open findings left behind by configs deleted earlier are resolved the same way. Suppressed findings and history are kept.
 - PAN-OS and Check Point configs are read with the parsers of RuleForge 0.1.8 instead of a pre-release revision. Findings on the shipped samples are the same.
 - Docs: the README says plainly that the email, Slack, Telegram, PagerDuty and MS Teams channels in the edition table are not in any current build. Webhook, syslog and the SIEM export are.
-- Docs: Honest limits now says that several Cisco ASA access lists or iptables chains in one config are read as a single list in 0.2.0, which can report shadowing between lists and miss drift in one of them, and that a FortiGate config without any policy shows 0 findings.
+- Docs: Honest limits now says that a FortiGate config without any policy shows 0 findings.
 - Repository hygiene: a stray local run log (`rh.log`) is no longer tracked, and `*.log` is ignored.
 
 ## 0.2.0 — 2026-12-19

@@ -11,7 +11,7 @@ archives for linux/amd64, linux/arm64, darwin/amd64, darwin/arm64 and
 windows/amd64, plus `SHA256SUMS`. Check the archive before you run it:
 
 ```bash
-V=0.2.0
+V=0.2.1
 curl -LO https://github.com/nizartuanku/rulehawk/releases/download/v$V/rulehawk-free-$V-linux-amd64.tar.gz
 curl -LO https://github.com/nizartuanku/rulehawk/releases/download/v$V/SHA256SUMS
 grep "rulehawk-free-$V-linux-amd64.tar.gz" SHA256SUMS | sha256sum -c -
