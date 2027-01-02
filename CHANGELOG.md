@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Docs: the README says plainly that history is the same in every edition. No current build deletes old findings; the per-edition history limits in the edition table were never built.
+
 ## 0.2.1 — 2027-01-02
 
 - **Fixed: rules in different Cisco ASA access lists, or different iptables chains, are no longer compared with each other.** Up to 0.2.0 a config with several lists was read as one long list. A deny that works could be reported as "never applies" because of a permit in another list, and a closing `deny ip any any` was reported as shadowing the rules of the next list. **If you audited such a config with 0.2.0 or earlier, audit it again, and do not remove a rule because of an old shadow finding.** Shadowing inside one list is reported as before.

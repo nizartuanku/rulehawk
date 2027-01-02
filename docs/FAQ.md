@@ -88,7 +88,7 @@ monthly until canceled.
 
 **What happens to my data if I cancel?** Nothing — it is on your server. The
 tool returns to free limits when the licence lapses: one config instead of
-twenty-five, 30-day history instead of a year. The database is untouched.
+twenty-five. The database is untouched.
 
 ## Using it
 
